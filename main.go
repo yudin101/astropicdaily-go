@@ -10,10 +10,8 @@ import (
 )
 
 type ApodResponse struct {
-	Date        string `json:"date"`
 	Title       string `json:"title"`
 	MediaType   string `json:"media_type"`
-	Explanation string `json:"explanation"`
 	Alt         string `json:"alt"`
 	Url         string `json:"url"`
 	HdUrl       string `json:"hdurl"`
@@ -26,6 +24,11 @@ const (
 	reset  = "\u001b[0m"
 )
 
+const (
+	errorPrefix = bold+red+"ERROR"+reset+": "
+	warningPrefix = bold+yellow+"WARN"+reset+": "
+)
+
 func main() {
 	// Give a 15 second timeout to the HTTP client
 	client := &http.Client{Timeout: 15 * time.Second}
@@ -33,7 +36,7 @@ func main() {
 	// Read the API key from an environment variable
 	key := os.Getenv("APOD_API_KEY")
 	if key == "" {
-		fmt.Fprintln(os.Stderr, bold+yellow+"WARN"+reset+": APOD_API_KEY not set! Using DEMO_KEY")
+		fmt.Fprintln(os.Stderr, warningPrefix+"APOD_API_KEY not set! Using DEMO_KEY")
 		key = "DEMO_KEY"
 	}
 
@@ -42,7 +45,7 @@ func main() {
 	// Fetch the API response
 	res, err := client.Get(url)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "Request failed:", err)
+		fmt.Fprintln(os.Stderr, errorPrefix+"Request failed:", err)
 		os.Exit(1)
 	}
 	defer res.Body.Close()
@@ -50,31 +53,33 @@ func main() {
 	// Read the response stream
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "Failed to read response:", err)
+		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to read response:", err)
 		os.Exit(1)
 	}
 
 	if res.StatusCode < 200 || res.StatusCode > 299 {
-		fmt.Fprintf(os.Stderr, "HTTP Error: %s\nResponse Content: %s\n", res.Status, body)
+		fmt.Fprintf(os.Stderr, errorPrefix+"HTTP Error: %s\nResponse Content: %s\n", res.Status, body)
 		os.Exit(1)
 	}
 
 	// Decode the JSON response into structs
 	var data []ApodResponse
 	if err := json.Unmarshal(body, &data); err != nil {
-		fmt.Fprintf(os.Stderr, "Failed to decode JSON: %v\nRaw response: %s", err, body)
+		fmt.Fprintf(os.Stderr, errorPrefix+"Failed to decode JSON: %v\nRaw response: %s", err, body)
 		os.Exit(1)
 	}
 
 	// Separate today's data
 	dataToday := data[0]
-	responseDate := dataToday.Date
 	sourceUrl := dataToday.Url
+	hdUrl := dataToday.HdUrl
 	responseTitle := dataToday.Title
 	mediaType := dataToday.MediaType
+	alt := dataToday.Alt
 
-	fmt.Println(responseDate)
 	fmt.Println(sourceUrl)
+	fmt.Println(hdUrl)
 	fmt.Println(responseTitle)
 	fmt.Println(mediaType)
+	fmt.Println(alt)
 }
