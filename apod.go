@@ -60,7 +60,7 @@ func fetchApod(key string) ApodUsableResponse {
 
 	apodResponse := ApodUsableResponse{
 		Title:     dataToday.Title,
-		Alt:       dataToday.Alt, // Yet to be pruned. Bluesky allows only 2000 chars.
+		Alt:       pruneAlt(dataToday.Alt),
 		MediaUrl:  dataToday.MediaUrl,
 		MediaType: dataToday.MediaType,
 		SourceUrl: dataToday.SourceUrl,
