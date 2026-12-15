@@ -9,6 +9,44 @@ import (
 	"os"
 )
 
+type EnvironmentVariables struct {
+	APOD_API_KEY  string
+	BSKY_HANDLE   string
+	BSKY_PASSWORD string
+}
+
+// Read and return the necessary environment variables
+func getEnvVars() EnvironmentVariables {
+	// APOD API Key
+	apodApiKey := os.Getenv("APOD_API_KEY")
+	if apodApiKey == "" {
+		fmt.Fprintln(os.Stderr, warningPrefix+"'APOD_API_KEY' not set! Using 'DEMO_KEY'.")
+		apodApiKey = "DEMO_KEY"
+	}
+
+	// Bluesky Handle
+	bskyHandle := os.Getenv("BSKY_HANDLE")
+	if bskyHandle == "" {
+		fmt.Fprintln(os.Stderr, errorPrefix+"'BSKY_HANDLE' not set!")
+		os.Exit(1)
+	}
+
+	// Bluesky Password
+	bskyPassword := os.Getenv("BSKY_PASSWORD")
+	if bskyPassword == "" {
+		fmt.Fprintln(os.Stderr, errorPrefix+"'BSKY_PASSWORD' not set!")
+		os.Exit(1)
+	}
+
+	envVars := EnvironmentVariables{
+		APOD_API_KEY:  apodApiKey,
+		BSKY_HANDLE:   bskyHandle,
+		BSKY_PASSWORD: bskyPassword,
+	}
+
+	return envVars
+}
+
 // Handle Bluesky's 2000 character limit for alt text
 func pruneAlt(originalText string) string {
 	const BLUESKY_ALT_TEXT_LIMIT = 2000

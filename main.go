@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"os"
 )
 
 const (
@@ -18,28 +17,14 @@ const (
 )
 
 func main() {
-	// Read the API key from an environment variable
-	apodApiKey := os.Getenv("APOD_API_KEY")
-	if apodApiKey == "" {
-		fmt.Fprintln(os.Stderr, warningPrefix+"'APOD_API_KEY' not set! Using 'DEMO_KEY'.")
-		apodApiKey = "DEMO_KEY"
-	}
+	env := getEnvVars()
 
-	bskyHandle := os.Getenv("BSKY_HANDLE")
-	if bskyHandle == "" {
-		fmt.Fprintln(os.Stderr, errorPrefix+"'BSKY_HANDLE' not set!")
-		os.Exit(1)
-	}
-
-	bskyPassword := os.Getenv("BSKY_PASSWORD")
-	if bskyPassword == "" {
-		fmt.Fprintln(os.Stderr, errorPrefix+"'BSKY_PASSWORD' not set!")
-		os.Exit(1)
-	}
-
-	apodResp := fetchApod(apodApiKey)
+	apodResp := fetchApod(env.APOD_API_KEY)
 	fmt.Println(apodResp.ApodRawResponse)
 
-	session := bskyLogin(BlueskyAppCredentials{Handle: bskyHandle, Password: bskyPassword})
+	session := bskyLogin(BlueskyAppCredentials{
+		Handle:   env.BSKY_HANDLE,
+		Password: env.BSKY_PASSWORD,
+	})
 	fmt.Println(session.Handle)
 }
