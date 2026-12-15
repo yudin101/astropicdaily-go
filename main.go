@@ -13,8 +13,8 @@ const (
 )
 
 const (
-	errorPrefix   = bold + red + "ERROR" + reset + ": "
-	warningPrefix = bold + yellow + "WARN" + reset + ": "
+	errorPrefix   = bold + red + "ERROR: " + reset
+	warningPrefix = bold + yellow + "WARN: " + reset
 )
 
 func main() {
