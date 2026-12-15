@@ -81,6 +81,12 @@ func fetchApod(key string) ApodUsableResponse {
 			os.Exit(1)
 		}
 
+		// Bluesky file size limit
+		const maxSize = 2 * 1024 * 1024
+		if len(imgBytes) > maxSize {
+			imgBytes = compressImage(imgBytes)
+		}
+
 		apodResponse.ImageBytes = imgBytes
 	}
 
