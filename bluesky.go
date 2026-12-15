@@ -73,7 +73,7 @@ func uploadImage(session Session, imgBytes []byte) json.RawMessage {
 		bytes.NewReader(imgBytes),
 	)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to upload image:", err)
+		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to prepare request for image upload:", err)
 		os.Exit(1)
 	}
 
@@ -106,4 +106,64 @@ func uploadImage(session Session, imgBytes []byte) json.RawMessage {
 	}
 
 	return result.Blob
+}
+
+func createPost(session Session, text, alt string, blob json.RawMessage) {
+	// Creating actual data for the post
+	record := map[string]any{
+		"$type":     "app.bsky.feed.post",
+		"text":      text,
+		"createdAt": time.Now().UTC().Format(time.RFC3339),
+		"embed": map[string]any{
+			"$type": "app.bsky.embed.images",
+			"images": []any{
+				map[string]any{
+					"alt":   alt,
+					"image": blob,
+				},
+			},
+		},
+	}
+
+	// Creating the payload for the request
+	payload, err := json.Marshal(map[string]any{
+		"repo":       session.Did,
+		"collection": "app.bsky.feed.post",
+		"record":     record,
+	})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to prepare payload for post creation:", err)
+		os.Exit(1)
+	}
+
+	// Creating a new request
+	req, err := http.NewRequest(
+		"POST",
+		"https://bsky.social/xrpc/com.atproto.repo.createRecord",
+		bytes.NewReader(payload),
+	)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to prepare request for post creation:", err)
+		os.Exit(1)
+	}
+
+	// Setting headers
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+session.AccessJwt)
+
+	// Sending the request
+	res, err := client.Do(req)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to send request to create a post:", err)
+		os.Exit(1)
+	}
+	defer res.Body.Close()
+
+	// Checking for success status
+	if res.StatusCode != http.StatusOK {
+		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to create a post:", res.Status)
+		os.Exit(1)
+	}
+
+	fmt.Println("Post Created!")
 }

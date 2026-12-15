@@ -27,4 +27,7 @@ func main() {
 		Password: env.BSKY_PASSWORD,
 	})
 	fmt.Println(session.Handle)
+
+	imgBlob := uploadImage(session, apodResp.ImageBytes)
+	createPost(session, apodResp.Title, apodResp.Alt, imgBlob)
 }
