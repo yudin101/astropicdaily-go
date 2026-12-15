@@ -21,7 +21,7 @@ func main() {
 	// Read the API key from an environment variable
 	key := os.Getenv("APOD_API_KEY")
 	if key == "" {
-		fmt.Fprintln(os.Stderr, warningPrefix+"APOD_API_KEY not set! Using DEMO_KEY")
+		fmt.Fprintln(os.Stderr, warningPrefix+"'APOD_API_KEY' not set! Using 'DEMO_KEY'.")
 		key = "DEMO_KEY"
 	}
 
