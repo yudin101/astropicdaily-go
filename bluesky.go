@@ -108,23 +108,13 @@ func uploadImage(session Session, imgBytes []byte) json.RawMessage {
 	return result.Blob
 }
 
-func createPost(session Session, text, alt string, blob json.RawMessage) {
-	// Creating actual data for the post
-	record := map[string]any{
-		"$type":     "app.bsky.feed.post",
-		"text":      text,
-		"createdAt": time.Now().UTC().Format(time.RFC3339),
-		"embed": map[string]any{
-			"$type": "app.bsky.embed.images",
-			"images": []any{
-				map[string]any{
-					"alt":   alt,
-					"image": blob,
-				},
-			},
-		},
-	}
+type PostRef struct {
+	URI string `json:"uri"`
+	CID string `json:"cid"`
+}
 
+// Function to send the post creation request
+func postRecord(session Session, record map[string]any) PostRef {
 	// Creating the payload for the request
 	payload, err := json.Marshal(map[string]any{
 		"repo":       session.Did,
@@ -165,5 +155,49 @@ func createPost(session Session, text, alt string, blob json.RawMessage) {
 		os.Exit(1)
 	}
 
+	var ref PostRef
+	err = json.NewDecoder(res.Body).Decode(&ref)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to decode upload response:", err)
+		os.Exit(1)
+	}
+
+	return ref
+}
+
+// Function to create a post in Bluesky
+func createPost(session Session, text, alt string, blob json.RawMessage) PostRef {
+	// Creating actual data for the post
+	record := map[string]any{
+		"$type":     "app.bsky.feed.post",
+		"text":      text,
+		"createdAt": time.Now().UTC().Format(time.RFC3339),
+		"embed": map[string]any{
+			"$type": "app.bsky.embed.images",
+			"images": []any{
+				map[string]any{
+					"alt":   alt,
+					"image": blob,
+				},
+			},
+		},
+	}
+
 	fmt.Println("Post Created!")
+	return postRecord(session, record)
+}
+
+// Function to create a reply to another post
+func createReply(session Session, text string, root, parent PostRef) PostRef {
+	record := map[string]any{
+		"$type":     "app.bsky.feed.post",
+		"text":      text,
+		"createdAt": time.Now().UTC().Format(time.RFC3339),
+		"reply": map[string]PostRef{
+			"root":   root,
+			"parent": parent,
+		},
+	}
+
+	return postRecord(session, record)
 }
