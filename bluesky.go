@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"regexp"
+	"strings"
 	"time"
 )
 
@@ -18,6 +20,11 @@ type Session struct {
 type BlueskyAppCredentials struct {
 	Handle   string
 	Password string
+}
+
+type PostRef struct {
+	URI string `json:"uri"`
+	CID string `json:"cid"`
 }
 
 // Give the HTTP client a 30 seconds timeout
@@ -108,11 +115,6 @@ func uploadImage(session Session, imgBytes []byte) json.RawMessage {
 	return result.Blob
 }
 
-type PostRef struct {
-	URI string `json:"uri"`
-	CID string `json:"cid"`
-}
-
 // Function to send the post creation request
 func postRecord(session Session, record map[string]any) PostRef {
 	// Creating the payload for the request
@@ -165,12 +167,76 @@ func postRecord(session Session, record map[string]any) PostRef {
 	return ref
 }
 
+// Function to get the facets for the hashtags
+func withTags(body string) (string, []map[string]any) {
+	fixedTags := []string{"astronomy", "astrophotography", "apod"}
+
+	text := body + "\n\n"
+	var facets []map[string]any
+
+	for i, tag := range fixedTags {
+		if i > 0 {
+			text += " "
+		}
+
+		start := len(text)
+		text += "#" + tag
+		end := len(text)
+
+		facets = append(facets, map[string]any{
+			"index": map[string]int{
+				"byteStart": start,
+				"byteEnd":   end,
+			},
+			"features": []map[string]string{
+				{
+					"$type": "app.bsky.richtext.facet#tag",
+					"tag":   tag,
+				},
+			},
+		})
+	}
+
+	return text, facets
+}
+
+// Function to get faces for the links
+func linkFacets(body string) []map[string]any {
+	var facets []map[string]any
+
+	var urlRe = regexp.MustCompile(`(?:^|\s)(https?://\S+)`)
+
+	for _, m := range urlRe.FindAllStringSubmatchIndex(body, -1) {
+		start := m[2]
+		url := strings.TrimRight(body[start:m[3]], ".,;:!?")
+		end := start + len(url)
+
+		facets = append(facets, map[string]any{
+			"index": map[string]any{
+				"byteStart": start,
+				"byteEnd":   end,
+			},
+			"features": []any{
+				map[string]any{
+					"$type": "app.bsky.richtext.facet#link",
+					"uri":   url,
+				},
+			},
+		})
+	}
+
+	return facets
+}
+
 // Function to create a post with image in Bluesky
 func createImagePost(session Session, text, alt string, blob json.RawMessage) PostRef {
+	text, facets := withTags(text)
+
 	// Creating actual data for the post
 	record := map[string]any{
 		"$type":     "app.bsky.feed.post",
 		"text":      text,
+		"facets":    facets,
 		"createdAt": time.Now().UTC().Format(time.RFC3339),
 		"embed": map[string]any{
 			"$type": "app.bsky.embed.images",
@@ -188,10 +254,13 @@ func createImagePost(session Session, text, alt string, blob json.RawMessage) Po
 
 // Function to create a post with video URL in Bluesky
 func createVideoPost(session Session, text string) PostRef {
+	text, facets := withTags(text)
+
 	// Creating actual data for the post
 	record := map[string]any{
 		"$type":     "app.bsky.feed.post",
 		"text":      text,
+		"facets":    facets,
 		"createdAt": time.Now().UTC().Format(time.RFC3339),
 	}
 
@@ -200,9 +269,13 @@ func createVideoPost(session Session, text string) PostRef {
 
 // Function to create a post with plain text in Bluesky
 func createTextPost(session Session) PostRef {
+	text := "Today's APOD cannot be displayed here. Please check the source."
+	text, facets := withTags(text)
+
 	record := map[string]any{
-		"$type": "app.bsky.feed.post",
-		"text":  "Today's APOD cannot be displayed here. Please check the source.",
+		"$type":  "app.bsky.feed.post",
+		"text":   text,
+		"facets": facets,
 	}
 
 	return postRecord(session, record)
@@ -210,9 +283,13 @@ func createTextPost(session Session) PostRef {
 
 // Function to create a reply to another post
 func createReply(session Session, sourceUrl string, root, parent PostRef) PostRef {
+	text := "Source: " + sourceUrl
+	facets := linkFacets(text)
+
 	record := map[string]any{
 		"$type":     "app.bsky.feed.post",
-		"text":      "Source: " + sourceUrl,
+		"text":      text,
+		"facets":    facets,
 		"createdAt": time.Now().UTC().Format(time.RFC3339),
 		"reply": map[string]PostRef{
 			"root":   root,
