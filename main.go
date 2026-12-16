@@ -20,14 +20,27 @@ func main() {
 	env := getEnvVars()
 
 	apodResp := fetchApod(env.APOD_API_KEY)
-	fmt.Println(apodResp.ApodRawResponse)
+	fmt.Println("APOD Fetched!")
 
 	session := bskyLogin(BlueskyAppCredentials{
 		Handle:   env.BSKY_HANDLE,
 		Password: env.BSKY_PASSWORD,
 	})
-	fmt.Println(session.Handle)
+	fmt.Println("Logged in to Bluesky!")
 
-	imgBlob := uploadImage(session, apodResp.ImageBytes)
-	createPost(session, apodResp.Title, apodResp.Alt, imgBlob)
+	var parent PostRef
+	switch apodResp.MediaType {
+	case "image":
+		imgBlob := uploadImage(session, apodResp.ImageBytes)
+		parent = createImagePost(session, apodResp.Title, apodResp.Alt, imgBlob)
+	case "video":
+		textForVideo := apodResp.Title + "\n" + "URL: " + apodResp.MediaUrl
+		parent = createVideoPost(session, textForVideo)
+	default:
+		parent = createTextPost(session)
+	}
+	fmt.Println("Post Created!")
+
+	createReply(session, apodResp.SourceUrl, parent, parent)
+	fmt.Println("Reply Created!")
 }

@@ -165,8 +165,8 @@ func postRecord(session Session, record map[string]any) PostRef {
 	return ref
 }
 
-// Function to create a post in Bluesky
-func createPost(session Session, text, alt string, blob json.RawMessage) PostRef {
+// Function to create a post with image in Bluesky
+func createImagePost(session Session, text, alt string, blob json.RawMessage) PostRef {
 	// Creating actual data for the post
 	record := map[string]any{
 		"$type":     "app.bsky.feed.post",
@@ -183,15 +183,36 @@ func createPost(session Session, text, alt string, blob json.RawMessage) PostRef
 		},
 	}
 
-	fmt.Println("Post Created!")
+	return postRecord(session, record)
+}
+
+// Function to create a post with video URL in Bluesky
+func createVideoPost(session Session, text string) PostRef {
+	// Creating actual data for the post
+	record := map[string]any{
+		"$type":     "app.bsky.feed.post",
+		"text":      text,
+		"createdAt": time.Now().UTC().Format(time.RFC3339),
+	}
+
+	return postRecord(session, record)
+}
+
+// Function to create a post with plain text in Bluesky
+func createTextPost(session Session) PostRef {
+	record := map[string]any{
+		"$type": "app.bsky.feed.post",
+		"text":  "Today's APOD cannot be displayed here. Please check the source.",
+	}
+
 	return postRecord(session, record)
 }
 
 // Function to create a reply to another post
-func createReply(session Session, text string, root, parent PostRef) PostRef {
+func createReply(session Session, sourceUrl string, root, parent PostRef) PostRef {
 	record := map[string]any{
 		"$type":     "app.bsky.feed.post",
-		"text":      text,
+		"text":      "Source: " + sourceUrl,
 		"createdAt": time.Now().UTC().Format(time.RFC3339),
 		"reply": map[string]PostRef{
 			"root":   root,
