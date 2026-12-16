@@ -34,8 +34,7 @@ func main() {
 		imgBlob := uploadImage(session, apodResp.ImageBytes)
 		parent = createImagePost(session, apodResp.Title, apodResp.Alt, imgBlob)
 	case "video":
-		textForVideo := apodResp.Title + "\n" + "URL: " + apodResp.MediaUrl
-		parent = createVideoPost(session, textForVideo)
+		parent = createVideoPost(session, apodResp.Title, apodResp.MediaUrl)
 	default:
 		parent = createTextPost(session)
 	}

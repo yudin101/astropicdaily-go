@@ -253,8 +253,11 @@ func createImagePost(session Session, text, alt string, blob json.RawMessage) Po
 }
 
 // Function to create a post with video URL in Bluesky
-func createVideoPost(session Session, text string) PostRef {
-	text, facets := withTags(text)
+func createVideoPost(session Session, text, mediaUrl string) PostRef {
+	text += "\nURL: " + mediaUrl
+	links := linkFacets(text)
+	text, tagFacets := withTags(text)
+	facets := append(links, tagFacets...)
 
 	// Creating actual data for the post
 	record := map[string]any{
