@@ -60,22 +60,38 @@ func pruneAlt(originalText string) string {
 	return originalText
 }
 
-// Compress the image received from the APOD API to max of 2mb
+// Compress the image received from the APOD API to max of 2 MB
+// Returns as it is is under the size limit
+// Keeps decreasing quality by 10 until size limit satisfies
 func compressImage(imgBytes []byte) []byte {
+	const maxSize = 2000000
+
+	if len(imgBytes) <= maxSize {
+		return imgBytes
+	}
+
 	// Decoding the image bytes (bytes to pixel)
 	img, _, err := image.Decode(bytes.NewBuffer(imgBytes))
 	if err != nil {
-		fmt.Fprintf(os.Stderr, errorPrefix+"Image larger than 2 MB. Error decoding image.\n")
+		fmt.Fprintln(os.Stderr, errorPrefix+"Image larger than 2 MB. Error decoding image.")
 		os.Exit(1)
 	}
 
-	// Encoding the pixels back to bytes with a decreased quality
-	var buf bytes.Buffer
-	err = jpeg.Encode(&buf, img, &jpeg.Options{Quality: 60})
-	if err != nil {
-		fmt.Fprintf(os.Stderr, errorPrefix+"Image larger than 2 MB. Error encoding image.\n")
-		os.Exit(1)
+	for quality := 60; quality >= 10; quality -= 10 {
+		// Encoding the pixels back to bytes with a decreased quality
+		var buf bytes.Buffer
+		err = jpeg.Encode(&buf, img, &jpeg.Options{Quality: quality})
+		if err != nil {
+			fmt.Fprintln(os.Stderr, errorPrefix+"Image larger than 2 MB. Error encoding image.")
+			os.Exit(1)
+		}
+
+		if buf.Len() <= maxSize {
+			return buf.Bytes()
+		}
 	}
 
-	return buf.Bytes()
+	fmt.Fprintln(os.Stderr, errorPrefix+"Failed to compress the image below size limit")
+	os.Exit(1)
+	return nil
 }

@@ -81,11 +81,13 @@ func bskyLogin(bskyCreds BlueskyAppCredentials) Session {
 
 // Upload the image to Bluesky
 func uploadImage(session Session, imgBytes []byte) json.RawMessage {
+	compressedImgBytes := compressImage(imgBytes)
+
 	// Create a new requst which will later be sent
 	req, err := http.NewRequest(
 		"POST",
 		"https://bsky.social/xrpc/com.atproto.repo.uploadBlob",
-		bytes.NewReader(imgBytes),
+		bytes.NewReader(compressedImgBytes),
 	)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to prepare request for image upload:", err)
