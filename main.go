@@ -6,15 +6,17 @@ import (
 
 const (
 	bold   = "\u001b[1m"
-	yellow = "\u001b[33m"
 	red    = "\u001b[31m"
+	green  = "\u001b[32m"
+	yellow = "\u001b[33m"
 	reset  = "\u001b[0m"
 )
 
 // Log prefixes
 const (
+	successPrefix = bold + green + "SUCCESS" + reset + bold + ": " + reset
+	warningPrefix = bold + yellow + "WARNING" + reset + bold + ": " + reset
 	errorPrefix   = bold + red + "ERROR" + reset + bold + ": " + reset
-	warningPrefix = bold + yellow + "WARN" + reset + bold + ": " + reset
 )
 
 func main() {
@@ -23,14 +25,14 @@ func main() {
 
 	// Fetch APOD from the API
 	apodResp := fetchApod(env.APOD_API_KEY)
-	fmt.Println("APOD Fetched!")
+	fmt.Println(successPrefix + "APOD Fetched!")
 
 	// Login to Bluesky and store the session
 	session := bskyLogin(BlueskyAppCredentials{
 		Handle:   env.BSKY_HANDLE,
 		Password: env.BSKY_PASSWORD,
 	})
-	fmt.Println("Logged in to Bluesky!")
+	fmt.Println(successPrefix + "Logged in to Bluesky!")
 
 	var parent PostRef
 
@@ -44,9 +46,9 @@ func main() {
 	default:
 		parent = createTextPost(session)
 	}
-	fmt.Println("Post Created!")
+	fmt.Println(successPrefix + "Post Created!")
 
 	// Send a reply to the latest post
 	createReply(session, apodResp.SourceUrl, parent, parent)
-	fmt.Println("Reply Created!")
+	fmt.Println(successPrefix + "Reply Created!")
 }
