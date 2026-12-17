@@ -96,7 +96,7 @@ func uploadImage(session Session, imgBytes []byte) json.RawMessage {
 	}
 	defer res.Body.Close()
 
-	// Check for successful HHTP status
+	// Check for successful HTTP status
 	if res.StatusCode != http.StatusOK {
 		fmt.Fprintln(os.Stderr, errorPrefix+"Image upload failed: ", res.Status)
 		os.Exit(1)
@@ -115,7 +115,8 @@ func uploadImage(session Session, imgBytes []byte) json.RawMessage {
 	return result.Blob
 }
 
-// Function to send the post creation request
+// Send the post creation request
+// Returns a reference to the newly created post
 func postRecord(session Session, record map[string]any) PostRef {
 	// Creating the payload for the request
 	payload, err := json.Marshal(map[string]any{
@@ -167,14 +168,18 @@ func postRecord(session Session, record map[string]any) PostRef {
 	return ref
 }
 
-// Function to get the facets for the hashtags
+// Loops through the defined list of hashtags
+// Adds each hashtag at the end of the text
+// Returns new text with hashtags and the facets
 func withTags(body string) (string, []map[string]any) {
 	fixedTags := []string{"astronomy", "astrophotography", "apod"}
 
+	// Add two new lines
 	text := body + "\n\n"
 	var facets []map[string]any
 
 	for i, tag := range fixedTags {
+		// Add a space if the tag is not the first one
 		if i > 0 {
 			text += " "
 		}
@@ -200,14 +205,18 @@ func withTags(body string) (string, []map[string]any) {
 	return text, facets
 }
 
-// Function to get faces for the links
+// Get faces for the links
 func linkFacets(body string) []map[string]any {
 	var facets []map[string]any
 
 	var urlRe = regexp.MustCompile(`(?:^|\s)(https?://\S+)`)
 
+	// Each m has the positions of the findings
+	// m[0] & m[1] = starting and ending of the whole match
+	// m[2] & m[3] = starting and ending of the first matched group
 	for _, m := range urlRe.FindAllStringSubmatchIndex(body, -1) {
 		start := m[2]
+		// Trim the given character from the URL's end
 		url := strings.TrimRight(body[start:m[3]], ".,;:!?")
 		end := start + len(url)
 
@@ -228,7 +237,7 @@ func linkFacets(body string) []map[string]any {
 	return facets
 }
 
-// Function to create a post with image in Bluesky
+// Create a post with image in Bluesky
 func createImagePost(session Session, text, alt string, blob json.RawMessage) PostRef {
 	text, facets := withTags(text)
 
@@ -252,7 +261,7 @@ func createImagePost(session Session, text, alt string, blob json.RawMessage) Po
 	return postRecord(session, record)
 }
 
-// Function to create a post with video URL in Bluesky
+// Create a post with video URL in Bluesky
 func createVideoPost(session Session, text, mediaUrl string) PostRef {
 	text += "\nURL: " + mediaUrl
 	links := linkFacets(text)
@@ -270,7 +279,7 @@ func createVideoPost(session Session, text, mediaUrl string) PostRef {
 	return postRecord(session, record)
 }
 
-// Function to create a post with plain text in Bluesky
+// Create a post with plain text in Bluesky
 func createTextPost(session Session) PostRef {
 	text := "Today's APOD cannot be displayed here. Please check the source."
 	text, facets := withTags(text)
@@ -284,7 +293,7 @@ func createTextPost(session Session) PostRef {
 	return postRecord(session, record)
 }
 
-// Function to create a reply to another post
+// Create a reply to another post
 func createReply(session Session, sourceUrl string, root, parent PostRef) PostRef {
 	text := "Source: " + sourceUrl
 	facets := linkFacets(text)

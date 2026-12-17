@@ -11,17 +11,21 @@ const (
 	reset  = "\u001b[0m"
 )
 
+// Log prefixes
 const (
 	errorPrefix   = bold + red + "ERROR" + reset + bold + ": " + reset
 	warningPrefix = bold + yellow + "WARN" + reset + bold + ": " + reset
 )
 
 func main() {
+	// Get the environment variables
 	env := getEnvVars()
 
+	// Fetch APOD from the API
 	apodResp := fetchApod(env.APOD_API_KEY)
 	fmt.Println("APOD Fetched!")
 
+	// Login to Bluesky and store the session
 	session := bskyLogin(BlueskyAppCredentials{
 		Handle:   env.BSKY_HANDLE,
 		Password: env.BSKY_PASSWORD,
@@ -29,6 +33,8 @@ func main() {
 	fmt.Println("Logged in to Bluesky!")
 
 	var parent PostRef
+
+	// Post differnt content according to the received MediaType
 	switch apodResp.MediaType {
 	case "image":
 		imgBlob := uploadImage(session, apodResp.ImageBytes)
@@ -40,6 +46,7 @@ func main() {
 	}
 	fmt.Println("Post Created!")
 
+	// Send a reply to the latest post
 	createReply(session, apodResp.SourceUrl, parent, parent)
 	fmt.Println("Reply Created!")
 }

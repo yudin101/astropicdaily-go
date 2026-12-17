@@ -22,6 +22,7 @@ type ApodUsableResponse struct {
 	ImageBytes []byte
 }
 
+// Fetch APOD response from the API
 func fetchApod(key string) ApodUsableResponse {
 	url := "https://science.nasa.gov/wp-json/wp/v2/apod-basic?api_key=" + key
 
