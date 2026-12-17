@@ -45,14 +45,16 @@ func fetchApod(key string) ApodUsableResponse {
 	}
 
 	if res.StatusCode < 200 || res.StatusCode > 299 {
-		fmt.Fprintf(os.Stderr, errorPrefix+"HTTP Error: %s\nResponse Content: %s\n", res.Status, body)
+		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to fetch APOD:", res.Status)
+		fmt.Fprintln(os.Stderr, errorPrefix+"Response Body:", string(body))
 		os.Exit(1)
 	}
 
 	// Decode the JSON response into structs
 	var data []ApodRawResponse
 	if err := json.Unmarshal(body, &data); err != nil {
-		fmt.Fprintf(os.Stderr, errorPrefix+"Failed to decode JSON: %v\nRaw response: %s", err, body)
+		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to decode JSON:", err)
+		fmt.Fprintln(os.Stderr, errorPrefix+"Response Body:", string(body))
 		os.Exit(1)
 	}
 

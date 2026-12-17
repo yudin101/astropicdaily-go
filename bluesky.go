@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"regexp"
@@ -54,16 +55,23 @@ func bskyLogin(bskyCreds BlueskyAppCredentials) Session {
 	}
 	defer res.Body.Close()
 
+	// Read the response stream
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to read response:", err)
+		os.Exit(1)
+	}
+
 	// Checking if the response was successful
 	if res.StatusCode != http.StatusOK {
 		fmt.Fprintln(os.Stderr, errorPrefix+"Login failed:", res.Status)
+		fmt.Fprintln(os.Stderr, errorPrefix+"Response Body:", string(body))
 		os.Exit(1)
 	}
 
 	// Storing the response body as Session
 	var session Session
-	err = json.NewDecoder(res.Body).Decode(&session)
-	if err != nil {
+	if err := json.Unmarshal(body, &session); err != nil {
 		fmt.Fprintln(os.Stderr, errorPrefix+"Failed decoding response:", err)
 		os.Exit(1)
 	}
@@ -96,9 +104,16 @@ func uploadImage(session Session, imgBytes []byte) json.RawMessage {
 	}
 	defer res.Body.Close()
 
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to read response:", err)
+		os.Exit(1)
+	}
+
 	// Check for successful HTTP status
 	if res.StatusCode != http.StatusOK {
-		fmt.Fprintln(os.Stderr, errorPrefix+"Image upload failed: ", res.Status)
+		fmt.Fprintln(os.Stderr, errorPrefix+"Image upload failed:", res.Status, string(body))
+		fmt.Fprintln(os.Stderr, errorPrefix+"Response Body:", string(body))
 		os.Exit(1)
 	}
 
@@ -106,8 +121,8 @@ func uploadImage(session Session, imgBytes []byte) json.RawMessage {
 	var result struct {
 		Blob json.RawMessage `json:"blob"`
 	}
-	err = json.NewDecoder(res.Body).Decode(&result)
-	if err != nil {
+
+	if err := json.Unmarshal(body, &result); err != nil {
 		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to decode response:", err)
 		os.Exit(1)
 	}
@@ -152,15 +167,21 @@ func postRecord(session Session, record map[string]any) PostRef {
 	}
 	defer res.Body.Close()
 
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to read response:", err)
+		os.Exit(1)
+	}
+
 	// Checking for success status
 	if res.StatusCode != http.StatusOK {
 		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to create a post:", res.Status)
+		fmt.Fprintln(os.Stderr, errorPrefix+"Response Body:", string(body))
 		os.Exit(1)
 	}
 
 	var ref PostRef
-	err = json.NewDecoder(res.Body).Decode(&ref)
-	if err != nil {
+	if err := json.Unmarshal(body, &ref); err != nil {
 		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to decode upload response:", err)
 		os.Exit(1)
 	}
