@@ -114,7 +114,7 @@ func uploadImage(session Session, imgBytes []byte) json.RawMessage {
 
 	// Check for successful HTTP status
 	if res.StatusCode != http.StatusOK {
-		fmt.Fprintln(os.Stderr, errorPrefix+"Image upload failed:", res.Status, string(body))
+		fmt.Fprintln(os.Stderr, errorPrefix+"Image upload failed:", res.Status)
 		fmt.Fprintln(os.Stderr, errorPrefix+"Response Body:", string(body))
 		os.Exit(1)
 	}
