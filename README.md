@@ -5,12 +5,9 @@ Bot that uploads the Astronomy Picture of the Day.
 Follow astropicdaily on [Bluesky](https://bsky.app/profile/astropicdaily.bsky.social)
 
 > [!NOTE]
-> **astropicdaily is no longer active on [X (Twitter)!](https://x.com/astropicdaily)**
+> **astropicdaily is no longer active on [X (Twitter)](https://x.com/astropicdaily)**
 >
-> Twitter changed their policies and now you have pay for the API.
-> And I don't have money. Still active on [Bluesky](https://bsky.app/profile/astropicdaily.bsky.social), though.
-> 
-> This bot was rewritten from [Python](https://github.com/yudin101/astropicdaily.git) to Go.
+> This bot was rewritten from [Python](https://github.com/yudin101/astropicdaily) to Go.\
 > This Go version does not have any code to upload to Twitter.
 
 ## Run Locally
