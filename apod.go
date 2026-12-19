@@ -44,7 +44,7 @@ func fetchApod(key string) ApodUsableResponse {
 		os.Exit(1)
 	}
 
-	if res.StatusCode < 200 || res.StatusCode > 299 {
+	if res.StatusCode != http.StatusOK {
 		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to fetch APOD:", res.Status)
 		fmt.Fprintln(os.Stderr, errorPrefix+"Response Body:", string(body))
 		os.Exit(1)
