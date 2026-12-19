@@ -78,13 +78,19 @@ func fetchApod(key string) ApodUsableResponse {
 		}
 		defer imgResp.Body.Close()
 
-		imgBytes, err := io.ReadAll(imgResp.Body)
+		responseBody, err := io.ReadAll(imgResp.Body)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, errorPrefix+"Failed to get image bytes: %v\n", err)
 			os.Exit(1)
 		}
 
-		apodResponse.ImageBytes = imgBytes
+		if imgResp.StatusCode != http.StatusOK {
+			fmt.Fprintln(os.Stderr, "Failed to fetch image:", imgResp.Status)
+			fmt.Fprintln(os.Stderr, "Response Body:", string(responseBody))
+			os.Exit(1)
+		}
+
+		apodResponse.ImageBytes = responseBody
 	}
 
 	return apodResponse
