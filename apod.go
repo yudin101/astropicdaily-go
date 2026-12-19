@@ -44,11 +44,7 @@ func fetchApod(key string) ApodUsableResponse {
 		os.Exit(1)
 	}
 
-	if res.StatusCode != http.StatusOK {
-		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to fetch APOD:", res.Status)
-		fmt.Fprintln(os.Stderr, errorPrefix+"Response Body:", string(body))
-		os.Exit(1)
-	}
+	statusErrorHandler(res.StatusCode, "Failed to fetch APOD", body)
 
 	// Decode the JSON response into structs
 	var data []ApodRawResponse
@@ -84,11 +80,7 @@ func fetchApod(key string) ApodUsableResponse {
 			os.Exit(1)
 		}
 
-		if imgResp.StatusCode != http.StatusOK {
-			fmt.Fprintln(os.Stderr, "Failed to fetch image:", imgResp.Status)
-			fmt.Fprintln(os.Stderr, "Response Body:", string(responseBody))
-			os.Exit(1)
-		}
+		statusErrorHandler(imgResp.StatusCode, "Failed to fetch image", responseBody)
 
 		apodResponse.ImageBytes = responseBody
 	}

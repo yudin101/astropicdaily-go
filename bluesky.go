@@ -63,11 +63,7 @@ func bskyLogin(bskyCreds BlueskyAppCredentials) Session {
 	}
 
 	// Checking if the response was successful
-	if res.StatusCode != http.StatusOK {
-		fmt.Fprintln(os.Stderr, errorPrefix+"Login failed:", res.Status)
-		fmt.Fprintln(os.Stderr, errorPrefix+"Response Body:", string(body))
-		os.Exit(1)
-	}
+	statusErrorHandler(res.StatusCode, "Login failed", body)
 
 	// Storing the response body as Session
 	var session Session
@@ -113,11 +109,7 @@ func uploadImage(session Session, imgBytes []byte) json.RawMessage {
 	}
 
 	// Check for successful HTTP status
-	if res.StatusCode != http.StatusOK {
-		fmt.Fprintln(os.Stderr, errorPrefix+"Image upload failed:", res.Status)
-		fmt.Fprintln(os.Stderr, errorPrefix+"Response Body:", string(body))
-		os.Exit(1)
-	}
+	statusErrorHandler(res.StatusCode, "Image upload failed", body)
 
 	// Decode the response to get the image blob
 	var result struct {
@@ -176,11 +168,7 @@ func postRecord(session Session, record map[string]any) PostRef {
 	}
 
 	// Checking for success status
-	if res.StatusCode != http.StatusOK {
-		fmt.Fprintln(os.Stderr, errorPrefix+"Failed to create a post:", res.Status)
-		fmt.Fprintln(os.Stderr, errorPrefix+"Response Body:", string(body))
-		os.Exit(1)
-	}
+	statusErrorHandler(res.StatusCode, "Failed to create a post", body)
 
 	var ref PostRef
 	if err := json.Unmarshal(body, &ref); err != nil {

@@ -6,6 +6,7 @@ import (
 	"image"
 	"image/jpeg"
 	_ "image/png"
+	"net/http"
 	"os"
 )
 
@@ -94,4 +95,13 @@ func compressImage(imgBytes []byte) []byte {
 	fmt.Fprintln(os.Stderr, errorPrefix+"Failed to compress the image below size limit")
 	os.Exit(1)
 	return nil
+}
+
+// Use this directly instead of checking for HTTP OK everywhere
+func statusErrorHandler(statusCode int, message string, responseBody []byte) {
+	if statusCode != http.StatusOK {
+		fmt.Fprintln(os.Stderr, errorPrefix+message+":", statusCode)
+		fmt.Fprintln(os.Stderr, errorPrefix+"Response Body:", string(responseBody))
+		os.Exit(1)
+	}
 }
