@@ -23,8 +23,8 @@ type ApodUsableResponse struct {
 }
 
 // Fetch APOD response from the API
-func fetchApod(key string) ApodUsableResponse {
-	url := "https://science.nasa.gov/wp-json/wp/v2/apod-basic?api_key=" + key
+func fetchApod() ApodUsableResponse {
+	url := "https://science.nasa.gov/wp-json/wp/v2/apod-basic"
 
 	// Give a 300 second timeout to the HTTP client
 	client := &http.Client{Timeout: 300 * time.Second}

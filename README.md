@@ -27,7 +27,6 @@ cd astropicdaily-go
 ### Setup environment variables
 
 ```bash
-export APOD_API_KEY=your_api_key
 export BSKY_HANDLE=your_bsky_handle
 export BSKY_PASSWORD=your_bsky_app_password
 ```

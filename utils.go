@@ -11,20 +11,12 @@ import (
 )
 
 type EnvironmentVariables struct {
-	APOD_API_KEY  string
 	BSKY_HANDLE   string
 	BSKY_PASSWORD string
 }
 
 // Read and return the necessary environment variables
 func getEnvVars() EnvironmentVariables {
-	// APOD API Key
-	apodApiKey := os.Getenv("APOD_API_KEY")
-	if apodApiKey == "" {
-		fmt.Fprintln(os.Stderr, warningPrefix+"'APOD_API_KEY' not set! Using 'DEMO_KEY'.")
-		apodApiKey = "DEMO_KEY"
-	}
-
 	// Bluesky Handle
 	bskyHandle := os.Getenv("BSKY_HANDLE")
 	if bskyHandle == "" {
@@ -40,7 +32,6 @@ func getEnvVars() EnvironmentVariables {
 	}
 
 	envVars := EnvironmentVariables{
-		APOD_API_KEY:  apodApiKey,
 		BSKY_HANDLE:   bskyHandle,
 		BSKY_PASSWORD: bskyPassword,
 	}
